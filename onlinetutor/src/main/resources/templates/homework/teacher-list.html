@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Мои задания</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --text-color: #333;
+            --light-gray: #f5f5f5;
+            --border-color: #ddd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--light-gray);
+        }
+
+        tr:hover {
+            background-color: #f0f0f0;
+        }
+
+        .status-completed {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+
+        .status-pending {
+            color: var(--danger-color);
+            font-weight: 600;
+        }
+
+        .file-link {
+            text-decoration: none;
+            color: var(--primary-color);
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .file-link:hover {
+            color: var(--secondary-color);
+            text-decoration: underline;
+        }
+
+        .no-file {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .nav-links {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-links a:first-child {
+            background-color: var(--success-color);
+        }
+
+        .nav-links a:last-child {
+            background-color: var(--primary-color);
+        }
+
+        .nav-links a:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            th, td {
+                padding: 8px 10px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Мои домашние задания</h1>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Предмет</th>
+            <th>Описание</th>
+            <th>Срок</th>
+            <th>Ученик</th>
+            <th>Статус</th>
+            <th>Файл</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="hw : ${homeworks}">
+            <td th:text="${hw.subject}"></td>
+            <td th:text="${hw.description} ?: 'Нет описания'"></td>
+            <td th:text="${#temporals.format(hw.dueDate, 'dd.MM.yyyy')}"></td>
+            <td th:text="${hw.student.username}"></td>
+            <td>
+                    <span th:class="${hw.completed} ? 'status-completed' : 'status-pending'"
+                          th:text="${hw.completed} ? 'Выполнено' : 'Не выполнено'">
+                    </span>
+            </td>
+            <td>
+                <a th:if="${hw.response != null and hw.response.fileName != null}"
+                   th:href="@{/homework/download/{id}(id=${hw.response.id})}"
+                   class="file-link"
+                   th:text="${hw.response.fileName}">
+                </a>
+                <span th:if="${hw.response == null or hw.response.fileName == null}"
+                      class="no-file">Нет файла</span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="nav-links">
+        <a th:href="@{/homework/create}">Создать новое задание</a>
+        <a th:href="@{/dashboard}">Назад в кабинет</a>
+    </div>
+</div>
+</body>
+</html>

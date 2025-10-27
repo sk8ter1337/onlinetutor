@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Расписание</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --danger-color: #e74c3c;
+            --text-color: #333;
+            --light-gray: #f5f5f5;
+            --border-color: #ddd;
+            --success-color: #2ecc71;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-top: 30px;
+        }
+
+        /* Таблица расписания */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--light-gray);
+        }
+
+        tr:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* Форма добавления занятия */
+        .schedule-form {
+            margin: 30px 0;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--light-gray);
+        }
+
+        .schedule-form input,
+        .schedule-form select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .schedule-form button {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .schedule-form button:hover {
+            background-color: #27ae60;
+        }
+
+        /* Кнопки */
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        button[type="submit"] {
+            background-color: var(--danger-color);
+        }
+
+        button[type="submit"]:hover {
+            background-color: #c0392b;
+        }
+
+        /* Ссылки */
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: var(--primary-color);
+            font-weight: 600;
+            padding: 8px 15px;
+            border: 1px solid var(--primary-color);
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .back-link:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            th, td {
+                padding: 8px 10px;
+                font-size: 14px;
+            }
+
+            .schedule-form {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Расписание занятий</h1>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Предмет</th>
+            <th>Описание</th>
+            <th>Начало</th>
+            <th>Конец</th>
+            <th th:if="${isTeacher}">Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${schedule}">
+            <td th:text="${s.subject}"></td>
+            <td th:text="${s.description} ?: 'Нет описания'"></td>
+            <td th:text="${#temporals.format(s.startTime, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${#temporals.format(s.endTime, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:if="${isTeacher}">
+                <form th:action="@{/schedule/delete/{id}(id=${s.id})}" method="post">
+                    <button type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${isTeacher}">
+        <div class="schedule-form">
+            <h2>Добавить новое занятие</h2>
+            <form th:action="@{/schedule/add}" method="post">
+                <input type="text" name="subject" placeholder="Предмет*" required>
+                <input type="text" name="description" placeholder="Описание">
+                <label>Начало:</label>
+                <input type="datetime-local" name="startTime" required>
+                <label>Конец:</label>
+                <input type="datetime-local" name="endTime" required>
+                <button type="submit">Добавить занятие</button>
+            </form>
+        </div>
+    </div>
+
+    <a th:href="@{/dashboard}" class="back-link">Назад в кабинет</a>
+</div>
+</body>
+</html>

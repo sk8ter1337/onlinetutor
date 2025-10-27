@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Оценки</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --danger-color: #e74c3c;
+            --text-color: #333;
+            --light-gray: #f5f5f5;
+            --border-color: #ddd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+
+        /* Форма добавления оценки */
+        .grade-form {
+            margin: 30px 0;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--light-gray);
+        }
+
+        .grade-form div {
+            margin-bottom: 15px;
+        }
+
+        .grade-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .grade-form input[type="text"],
+        .grade-form select,
+        .grade-form textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .grade-form button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .grade-form button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        /* Таблица оценок */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--light-gray);
+        }
+
+        tr:hover {
+            background-color: #f0f0f0;
+        }
+
+        .grade-value {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        /* Кнопки */
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        button[type="submit"] {
+            background-color: var(--danger-color);
+        }
+
+        button[type="submit"]:hover {
+            background-color: #c0392b;
+        }
+
+        /* Ссылки */
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: var(--primary-color);
+            font-weight: 600;
+            padding: 8px 15px;
+            border: 1px solid var(--primary-color);
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        a:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            th, td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Оценки</h1>
+
+    <!-- Форма добавления оценки (только для учителей) -->
+    <div th:if="${isTeacher}" class="grade-form">
+        <h2>Добавить оценку</h2>
+        <form th:action="@{/grades/add}" method="post">
+            <div>
+                <label>Предмет:</label>
+                <input type="text" name="subject" required>
+            </div>
+
+            <div>
+                <label>Оценка:</label>
+                <select name="value" required>
+                    <option value="5">5 (Отлично)</option>
+                    <option value="4">4 (Хорошо)</option>
+                    <option value="3">3 (Удовлетворительно)</option>
+                    <option value="2">2 (Неудовлетворительно)</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Комментарий:</label>
+                <input type="text" name="comment">
+            </div>
+
+            <div>
+                <label>Ученик:</label>
+                <select name="studentId" required>
+                    <option th:each="student : ${students}"
+                            th:value="${student.id}"
+                            th:text="${student.username}">
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit">Добавить оценку</button>
+        </form>
+    </div>
+
+    <!-- Таблица с оценками -->
+    <table>
+        <thead>
+        <tr>
+            <th>Предмет</th>
+            <th>Оценка</th>
+            <th>Комментарий</th>
+            <th>Дата</th>
+            <th th:if="${isTeacher}">Ученик</th>
+            <th th:if="${isTeacher}">Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="g : ${grades}">
+            <td th:text="${g.subject}"></td>
+            <td class="grade-value" th:text="${g.value}"></td>
+            <td th:text="${g.comment} ?: 'Нет комментария'"></td>
+            <td th:text="${#temporals.format(g.date, 'dd.MM.yyyy')}"></td>
+            <td th:if="${isTeacher}" th:text="${g.student.username}"></td>
+            <td th:if="${isTeacher}">
+                <form th:action="@{/grades/delete/{id}(id=${g.id})}" method="post">
+                    <button type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <a th:href="@{/dashboard}">Назад в кабинет</a>
+</div>
+</body>
+</html>

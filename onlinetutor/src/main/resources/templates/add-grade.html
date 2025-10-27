@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Добавить оценку</title>
+</head>
+<body>
+<h1>Добавить оценку</h1>
+
+<form th:action="@{/grades/add}" th:object="${grade}" method="post">
+    <label>Предмет:</label>
+    <input type="text" th:field="*{subject}" required>
+
+    <label>Оценка:</label>
+    <input type="number" th:field="*{value}" min="1" max="5" required>
+
+    <label>Ученик:</label>
+    <select th:field="*{student.id}">
+        <option th:each="student : ${students}"
+                th:value="${student.id}"
+                th:text="${student.username}">
+        </option>
+    </select>
+
+    <button type="submit">Сохранить</button>
+</form>
+
+<a th:href="@{/grades}">Назад</a>
+</body>
+</html>
